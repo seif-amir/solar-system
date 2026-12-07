@@ -4,7 +4,7 @@ on:
     push:
         branches:
             - 'main'
-            - 'features/solar-project'
+            - 'solar-project'
 jobs:
     unit-testing:
         name: unit-testing
