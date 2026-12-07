@@ -3,7 +3,7 @@ on:
     workflow_dispatch:
     push:
         branches:
-            - 'features/*'
+            - 'features/solar-dev'
 jobs:
     unit-testing:
         name: unit-testing
