@@ -23,7 +23,7 @@ jobs:
                 node-version: ${{matrix.node-version}}
            
             - name: install npm
-              run: install npm    
+              run: npm ci   
            
             - name: run unit testing
               continue-on-error: true
