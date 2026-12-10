@@ -96,6 +96,13 @@ jobs:
               export IP=$( docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system )
               echo $IP
 
+            - name: Build and push
+              uses: docker/build-push-action@v7
+              with:
+               context: .
+               push: true
+               tags: ${{ vars.DOCKERUSERNAME }}/solar-system-c5:${{ github.sha }}    
+
 
 
               
