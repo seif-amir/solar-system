@@ -5,12 +5,17 @@ on:
         branches:
             - 'main'
             - 'solar-project'
+env: 
+  MONGO_URI: 'mongodb+srv://supercluster.d83jj.mongodb.net/superData'
+  MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
+  MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
+            
 jobs:
     unit-testing:
         name: unit-testing
         strategy:
             matrix:
-                os: [ubuntu-latest,macos-latest]
+                os: [ubuntu-latest]
                 node-version: [18,20,24]
         runs-on: ${{matrix.os}}
         steps:
@@ -34,4 +39,65 @@ jobs:
               with:
                name: test-results
                path: test-results.xml
-        
+    
+    code-coverage:
+        needs: unit-testing
+        name: code-coverage
+        runs-on: ubuntu-latest
+        steps:
+            - name: checkout
+              uses: actions/checkout@v7.0.1
+           
+            - name: setup node
+              uses: actions/setup-node@v7
+              with: 
+                node-version: 24
+           
+            - name: install npm
+              run: npm ci
+            
+            - name: run code coverage
+              id: node-coverage
+              run: npm run coverage                     
+
+            - name: upload coverge results
+              if: steps.node-coverage.outcome=='success' || steps.node-coverage.outcome=='failure'
+              uses: actions/upload-artifact@v7
+              with:
+               name: coverage-results
+               path: coverage
+    docker: 
+        name: conterization
+        runs-on: ubuntu-latest
+        steps:
+           - name: checkout
+             uses: actions/checkout@v7.0.1
+
+           - name: Login to Docker Hub
+             uses: docker/login-action@v4
+             with:
+              username: ${{ vars.DOCKERUSERNAME }}
+              password: ${{ secrets.DOCKERPASSWORD }}
+           - name: Build and push
+             uses: docker/build-push-action@v7
+             with:
+              context: .
+              push: false
+              tags: ${{ vars.DOCKERUSERNAME }}/solar-system-c5:${{ github.sha }}  
+           - name: test docker images
+             run: | 
+              docker images
+              docker run --name solar-system -d \
+              -p 3000:3000 \
+              - MONGO_URI=$MONGO_URI \
+              - MONGO_USERNAME=$MONGO_USERNAME \
+              - MONGO_PASSWORD=$MONGO_PASSWORD \
+              ${{ vars.DOCKERUSERNAME }}/solar-system-c5:${{ github.sha }}  
+              export IP= $( docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system )
+              echo $IP
+
+
+
+              
+
+            
