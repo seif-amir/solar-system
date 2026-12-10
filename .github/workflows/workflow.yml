@@ -89,11 +89,11 @@ jobs:
               docker images
               docker run --name solar-system -d \
               -p 3000:3000 \
-              - MONGO_URI=$MONGO_URI \
-              - MONGO_USERNAME=$MONGO_USERNAME \
-              - MONGO_PASSWORD=$MONGO_PASSWORD \
+              -e MONGO_URI=$MONGO_URI \
+              -e MONGO_USERNAME=$MONGO_USERNAME \
+              -e MONGO_PASSWORD=$MONGO_PASSWORD \
               ${{ vars.DOCKERUSERNAME }}/solar-system-c5:${{ github.sha }}  
-              export IP= $( docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system )
+              export IP=$( docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' solar-system )
               echo $IP
 
 
